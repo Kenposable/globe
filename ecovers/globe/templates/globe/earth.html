@@ -1,0 +1,160 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Earth Globe with AI Chat</title>
+
+  <!-- CesiumJS -->
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.123/Build/Cesium/Cesium.js"></script>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.123/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <style>
+    html, body, #cesiumContainer {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Chatbox Floating Style */
+    #chatbot-box {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 320px;
+      height: 420px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      display: none; /* hidden initially */
+      flex-direction: column;
+      overflow: hidden;
+      animation: fadeIn 0.3s ease-in-out;
+      z-index: 1000;
+    }
+
+    #chatbot-header {
+      background: #0078D7;
+      color: white;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    #chatbot-messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    #chatbot-input {
+      display: flex;
+      border-top: 1px solid #ddd;
+    }
+
+    #chatbot-text {
+      flex: 1;
+      border: none;
+      padding: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    #chatbot-send {
+      background: #0078D7;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    #chatbot-send:hover {
+      background: #005fa3;
+    }
+
+    /* Toggle Button */
+    #chatbot-toggle {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0078D7;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 20px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+      z-index: 1000;
+      transition: transform 0.2s;
+      user-select: none;
+    }
+
+    #chatbot-toggle:hover {
+      transform: scale(1.05);
+    }
+
+    /* Simple Fade-in Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- 🌍 Globe -->
+  <div id="cesiumContainer"></div>
+
+  <!-- 🤖 Chatbot UI -->
+  <div id="chatbot-box">
+    <div id="chatbot-header">AI Assistant</div>
+    <div id="chatbot-messages"></div>
+    <div id="chatbot-input">
+      <input type="text" id="chatbot-text" placeholder="Ask me anything...">
+      <button id="chatbot-send">Send</button>
+    </div>
+  </div>
+
+  <!-- Toggle Button -->
+  <div id="chatbot-toggle">💬</div>
+
+  <!-- Chatbot JS -->
+  <script src="{% static 'globe/js/chatbot.js' %}"></script>
+
+  <!-- 🌍 Cesium Globe Setup -->
+  <script>
+    Cesium.Ion.defaultAccessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJkMmFkNGFjYS1kYjg4LTRiZmMtYTZiNC05MWVjMjI0MWFiMTgiLCJpZCI6MzMzOTk3LCJpYXQiOjE3NTU3NTc0MjJ9.XJE1M66-d7NNOqwPC1aI2S6D-5Svinbk29QhHXww69I";
+
+    const viewer = new Cesium.Viewer("cesiumContainer", {
+      terrainProvider: false,
+    });
+
+    Cesium.createWorldTerrainAsync().then(terrainProvider => {
+      viewer.terrainProvider = terrainProvider;
+
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(86.9250, 27.9881, 15000.0)
+      });
+    });
+
+    // ✅ Chat Toggle Logic
+    const chatbotBox = document.getElementById("chatbot-box");
+    const chatbotToggle = document.getElementById("chatbot-toggle");
+
+    chatbotToggle.addEventListener("click", () => {
+      if (chatbotBox.style.display === "flex") {
+        chatbotBox.style.display = "none";
+      } else {
+        chatbotBox.style.display = "flex";
+      }
+    });
+  </script>
+</body>
+</html>
